@@ -21,9 +21,9 @@ class Room extends Model
         return $this->hasMany(ClassSchedule::class, 'room_id');
     }
 
-    // Relasi Many-to-Many: 1 Ruangan bisa dipakai di banyak transaksi peminjaman
+    // Relasi: 1 Ruangan bisa dipakai di banyak transaksi peminjaman
     public function bookings()
     {
-        return $this->belongsToMany(LogbookBooking::class, 'booking_room', 'room_id', 'logbook_booking_id');
+        return $this->hasMany(Booking::class, 'room_id');
     }
 }
