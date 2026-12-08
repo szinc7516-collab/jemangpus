@@ -1,33 +1,47 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Peminjaman Ruangan
-            </h2>
-            <span class="text-sm px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-medium">
-                {{ Auth::user()->name }} ({{ strtoupper(str_replace('_', ' ', Auth::user()->role)) }})
-            </span>
+            <div>
+                <h2 class="font-bold text-xl text-red-900 leading-tight">
+                    Form Peminjaman Ruangan — JEMANGPUS
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Aturan H-3, durasi terstruktur, pengecekan otomatis jadwal kuliah reguler &amp; buffer 20 menit.
+                </p>
+            </div>
+            <a href="{{ route('dashboard') }}"
+                class="inline-flex items-center px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 bg-white hover:bg-slate-50">
+                &larr; Kembali ke Dashboard
+            </a>
         </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             @if(session('success'))
-                <div class="p-4 rounded-md bg-green-100 border border-green-300 text-green-800 text-sm font-medium">
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="p-4 rounded-md bg-red-100 border border-red-300 text-red-800 text-sm font-medium">
-                    {{ session('error') }}
+                <div class="p-4 rounded-xl bg-red-50 border-2 border-red-400 text-red-900 text-sm font-medium flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-red-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                        <p class="font-bold text-red-900">Jadwal Tidak Tersedia / Bentrok</p>
+                        <p class="mt-0.5">{{ session('error') }}</p>
+                    </div>
                 </div>
             @endif
 
             @if($errors->any())
-                <div class="p-4 rounded-md bg-red-100 border border-red-300 text-red-800 text-sm">
-                    <ul class="list-disc list-inside">
+                <div class="p-4 rounded-xl bg-red-50 border border-red-300 text-red-800 text-sm">
+                    <p class="font-semibold mb-1">Periksa kembali isian form:</p>
+                    <ul class="list-disc list-inside space-y-0.5">
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>
                         @endforeach
@@ -35,71 +49,150 @@
                 </div>
             @endif
 
-            <!-- Form Pengajuan (Khusus Mahasiswa) -->
             @if(Auth::user()->role === 'mahasiswa')
-                <div class="bg-white p-6 rounded-lg shadow-sm border border-indigo-200">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Ajukan Peminjaman Ruangan Baru</h3>
-                    <form method="POST" action="{{ route('bookings.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @php
+                    $minBookingDate = now()->addDays(3)->toDateString();
+                @endphp
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+                        <h3 class="text-lg font-semibold text-red-900">Ajukan Peminjaman Ruangan Baru</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+                            Wajib H-3 (Paling cepat {{ \Carbon\Carbon::parse($minBookingDate)->translatedFormat('d M Y') }})
+                        </span>
+                    </div>
+
+                    <form method="POST" action="{{ route('bookings.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-5" id="booking-create-form">
                         @csrf
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kegiatan / Perihal</label>
-                            <input type="text" name="nama_kegiatan" value="{{ old('nama_kegiatan') }}" required
-                                placeholder="Contoh: Rapat Kerja HMTIF"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Organisasi / Unit / Mata Kuliah</label>
-                            <input type="text" name="organisasi_kegiatan" value="{{ old('organisasi_kegiatan', Auth::user()->organisasi_unit) }}" required
-                                placeholder="Contoh: HMTIF / Tugas Kuliah"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Peminjaman</label>
-                            <input type="date" name="tanggal_pinjam" value="{{ old('tanggal_pinjam', now()->toDateString()) }}" required
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Kontak WhatsApp Aktif</label>
-                            <input type="text" name="kontak_peminjam" value="{{ old('kontak_peminjam', Auth::user()->no_hp) }}" required
-                                placeholder="08xxxxxxxxxx"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Jam Mulai</label>
-                            <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}" required
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Jam Selesai</label>
-                            <input type="time" name="jam_selesai" value="{{ old('jam_selesai') }}" required
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Pilih Ruangan (Bisa centang lebih dari satu kalau butuh ruangan digabung)
+                            <label for="event_name" class="block text-sm font-medium text-slate-700 mb-1">
+                                Nama Kegiatan / Acara <span class="text-red-600">*</span>
                             </label>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                            <input id="event_name" type="text" name="event_name" value="{{ old('event_name') }}" required
+                                placeholder="Contoh: Seminar Teknologi Informasi / Rapat Kerja HMTIF"
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                        </div>
+
+                        <div>
+                            <label for="prodi" class="block text-sm font-medium text-slate-700 mb-1">
+                                Program Studi / Organisasi / Unit <span class="text-red-600">*</span>
+                            </label>
+                            <input id="prodi" type="text" name="prodi" value="{{ old('prodi', Auth::user()->organisasi_unit) }}" required
+                                placeholder="Contoh: Teknik Informatika / HMTIF"
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                        </div>
+
+                        <div>
+                            <label for="room_id" class="block text-sm font-medium text-slate-700 mb-1">
+                                Pilih Ruangan <span class="text-red-600">*</span>
+                            </label>
+                            <select id="room_id" name="room_id" required
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                                <option value="">-- Pilih Ruangan --</option>
                                 @foreach($rooms as $room)
-                                    <label class="flex items-center space-x-2 p-2 border rounded-md hover:bg-gray-50 cursor-pointer text-sm">
-                                        <input type="checkbox" name="room_ids[]" value="{{ $room->id }}"
-                                            {{ is_array(old('room_ids')) && in_array($room->id, old('room_ids')) ? 'checked' : '' }}
-                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                                        <span>{{ $room->nama_ruangan }}</span>
-                                    </label>
+                                    <option value="{{ $room->id }}"
+                                        {{ (int) old('room_id') === $room->id ? 'selected' : '' }}
+                                        {{ $room->status_ruangan === 'perbaikan' ? 'disabled' : '' }}>
+                                        {{ $room->kode_ruangan }} - {{ $room->nama_ruangan }} ({{ $room->gedung_lantai }}, Kapasitas {{ $room->kapasitas }} org){{ $room->status_ruangan === 'perbaikan' ? ' [Dalam Perbaikan]' : '' }}
+                                    </option>
                                 @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="participant_count" class="block text-sm font-medium text-slate-700 mb-1">
+                                Perkiraan Jumlah Peserta <span class="text-red-600">*</span>
+                            </label>
+                            <input id="participant_count" type="number" name="participant_count" min="1" value="{{ old('participant_count', 30) }}" required
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                        </div>
+
+                        <div>
+                            <label for="booking_date" class="block text-sm font-medium text-slate-700 mb-1">
+                                Tanggal Peminjaman <span class="text-red-600">*</span>
+                            </label>
+                            <input id="booking_date" type="date" name="booking_date"
+                                min="{{ $minBookingDate }}"
+                                value="{{ old('booking_date', $minBookingDate) }}" required
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                            <p class="text-xs text-slate-500 mt-1">
+                                Pengajuan minimal 3 hari sebelum tanggal kegiatan (H-3).
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="start_time" class="block text-sm font-medium text-slate-700 mb-1">
+                                    Jam Mulai <span class="text-red-600">*</span>
+                                </label>
+                                <select id="start_time" name="start_time" required
+                                    class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                                    @foreach($startTimeOptions as $timeOption)
+                                        <option value="{{ $timeOption }}" {{ old('start_time', '09:00') === $timeOption ? 'selected' : '' }}>
+                                            {{ $timeOption }} WIB
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="duration_hours" class="block text-sm font-medium text-slate-700 mb-1">
+                                    Durasi Peminjaman <span class="text-red-600">*</span>
+                                </label>
+                                <select id="duration_hours" name="duration_hours" required
+                                    class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                                    @foreach($durationOptions as $dur)
+                                        <option value="{{ $dur }}" {{ (int) old('duration_hours', 2) === $dur ? 'selected' : '' }}>
+                                            {{ $dur }} Jam
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 
+                        <!-- Preview Otomatis Jam Selesai & Buffer 20 Menit -->
+                        <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200" id="booking-time-preview">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-red-900">
+                                        Ringkasan Waktu &amp; Buffer Ruangan
+                                    </p>
+                                    <p class="text-sm text-slate-800 mt-1" id="preview-main-text">
+                                        Jam kegiatan: <strong>09:00 - 11:00 WIB</strong> (Durasi 2 jam)
+                                    </p>
+                                    <p class="text-xs text-slate-600 mt-0.5" id="preview-buffer-text">
+                                        Ditambah <strong>buffer 20 menit</strong> di akhir peminjaman (11:00 - 11:20 WIB) untuk persiapan/pembersihan ruangan.
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-block px-3 py-1 rounded-lg bg-red-50 border border-red-200 text-xs font-semibold text-red-900" id="preview-end-badge">
+                                        Selesai: 11:00 WIB (+20m buffer s/d 11:20)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="equipment_needed" class="block text-sm font-medium text-slate-700 mb-1">
+                                Kebutuhan Perlengkapan / Fasilitas (Opsional)
+                            </label>
+                            <input id="equipment_needed" type="text" name="equipment_needed" value="{{ old('equipment_needed') }}"
+                                placeholder="Contoh: Proyektor, 2 Mic Wireless, Kabel HDMI, Sound System"
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="description" class="block text-sm font-medium text-slate-700 mb-1">
+                                Deskripsi &amp; Tujuan Kegiatan <span class="text-red-600">*</span>
+                            </label>
+                            <textarea id="description" name="description" rows="3" required
+                                placeholder="Jelaskan secara singkat agenda, susunan acara, serta kebutuhan penggunaan ruangan..."
+                                class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">{{ old('description') }}</textarea>
+                        </div>
+
                         <div class="md:col-span-2 flex justify-end">
-                            <button type="submit"
-                                class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
+                            <button type="submit" id="submit-booking-btn"
+                                class="px-6 py-2.5 bg-red-800 hover:bg-red-900 text-white text-sm font-semibold rounded-lg shadow-sm transition">
                                 Kirim Pengajuan Peminjaman
                             </button>
                         </div>
@@ -107,58 +200,43 @@
                 </div>
             @endif
 
-            <!-- Daftar Pengajuan & Approval -->
-            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">
-                    {{ Auth::user()->role === 'mahasiswa' ? 'Riwayat Pengajuan Saya' : 'Daftar Pengajuan Peminjaman Masuk' }}
+            <!-- Daftar Pengajuan -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-lg font-semibold text-red-900 mb-4">
+                    {{ Auth::user()->role === 'mahasiswa' ? 'Riwayat Pengajuan Saya' : 'Daftar Seluruh Pengajuan Peminjaman' }}
                 </h3>
 
                 @if($bookings->isEmpty())
-                    <p class="text-sm text-gray-500">Belum ada data pengajuan peminjaman.</p>
+                    <p class="text-sm text-slate-500">Belum ada data pengajuan peminjaman.</p>
                 @else
                     <div class="space-y-3">
                         @foreach($bookings as $item)
-                            <div class="p-4 rounded-md border border-gray-200 bg-gray-50">
-                                <div class="flex justify-between items-start gap-2">
+                            @php
+                                $bufferUntil = \Carbon\Carbon::createFromFormat('H:i:s', strlen($item->end_time) === 5 ? $item->end_time . ':00' : $item->end_time)
+                                    ->addMinutes(20)
+                                    ->format('H:i');
+                            @endphp
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+                                <div class="flex flex-wrap justify-between items-start gap-2">
                                     <div>
-                                        <span class="font-semibold text-gray-900">{{ $item->nama_kegiatan }}</span>
-                                        <span class="text-xs text-gray-500 ml-2">({{ \Carbon\Carbon::parse($item->tanggal_pinjam)->translatedFormat('d M Y') }})</span>
+                                        <span class="font-semibold text-slate-900">{{ $item->event_name }}</span>
+                                        <span class="text-xs text-slate-500 ml-2">({{ $item->booking_date->translatedFormat('d M Y') }})</span>
                                     </div>
-                                    <span class="text-xs px-2 py-0.5 rounded uppercase font-semibold
-                                        {{ $item->status === 'approved' ? 'bg-green-100 text-green-800' : ($item->status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
-                                        {{ $item->status }}
-                                    </span>
+                                    <x-booking-status-badge :status="$item->status" />
                                 </div>
-                                <p class="text-sm text-indigo-700 font-medium mt-1">
-                                    Ruang: {{ $item->rooms->pluck('nama_ruangan')->join(', ') }}
+                                <p class="text-sm text-red-800 font-medium mt-1">
+                                    Ruang: {{ $item->room->nama_ruangan }} ({{ $item->room->kode_ruangan }}) • {{ $item->prodi }}
                                 </p>
-                                <p class="text-xs text-gray-600 mt-1">
-                                    Waktu: {{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}
+                                <p class="text-xs text-slate-600 mt-1">
+                                    Waktu: {{ substr($item->start_time, 0, 5) }} - {{ substr($item->end_time, 0, 5) }} WIB
+                                    ({{ $item->duration_hours }} jam, buffer s/d {{ $bufferUntil }})
+                                    • Peserta: {{ $item->participant_count }} orang
                                     @if(Auth::user()->role === 'pihak_kampus')
-                                        | Peminjam: {{ $item->peminjam->name }} ({{ $item->organisasi_kegiatan }}) | WA: {{ $item->kontak_peminjam }}
+                                        • Pemohon: {{ $item->user->name }}
                                     @endif
                                 </p>
-                                @if($item->catatan_admin)
-                                    <p class="text-xs text-gray-500 mt-1">Catatan Kampus: {{ $item->catatan_admin }}</p>
-                                @endif
-
-                                @if(Auth::user()->role === 'pihak_kampus' && $item->status === 'pending')
-                                    <form method="POST" action="{{ route('bookings.updateStatus', $item->id) }}" class="mt-3 pt-3 border-t border-gray-200 space-y-2">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="text" name="catatan_admin" placeholder="Catatan admin (opsional)"
-                                            class="w-full text-xs rounded-md border-gray-300 shadow-sm">
-                                        <div class="flex gap-2">
-                                            <button type="submit" name="status" value="approved"
-                                                class="px-3 py-1 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700">
-                                                Setujui (Approve)
-                                            </button>
-                                            <button type="submit" name="status" value="rejected"
-                                                class="px-3 py-1 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700">
-                                                Tolak (Reject)
-                                            </button>
-                                        </div>
-                                    </form>
+                                @if($item->admin_note)
+                                    <p class="text-xs text-slate-600 mt-1">Catatan Kampus: {{ $item->admin_note }}</p>
                                 @endif
                             </div>
                         @endforeach
@@ -168,4 +246,58 @@
 
         </div>
     </div>
+
+    <script>
+        (function () {
+            const startSelect = document.getElementById('start_time');
+            const durationSelect = document.getElementById('duration_hours');
+            const mainText = document.getElementById('preview-main-text');
+            const bufferText = document.getElementById('preview-buffer-text');
+            const endBadge = document.getElementById('preview-end-badge');
+            const previewBox = document.getElementById('booking-time-preview');
+            const submitBtn = document.getElementById('submit-booking-btn');
+
+            if (!startSelect || !durationSelect) return;
+
+            function formatMinutes(totalMins) {
+                const hh = String(Math.floor(totalMins / 60) % 24).padStart(2, '0');
+                const mm = String(totalMins % 60).padStart(2, '0');
+                return `${hh}:${mm}`;
+            }
+
+            function updatePreview() {
+                const [h, m] = startSelect.value.split(':').map(Number);
+                const duration = parseInt(durationSelect.value, 10);
+                const startMins = h * 60 + m;
+                const endMins = startMins + duration * 60;
+                const bufferMins = endMins + 20;
+
+                const startStr = formatMinutes(startMins);
+                const endStr = formatMinutes(endMins);
+                const bufferStr = formatMinutes(bufferMins);
+
+                if (endMins >= 24 * 60) {
+                    previewBox.classList.remove('bg-slate-50', 'border-slate-200');
+                    previewBox.classList.add('bg-red-50', 'border-red-300');
+                    mainText.innerHTML = `<span class="text-red-800 font-semibold">Waktu selesai melewati tengah malam (24:00).</span>`;
+                    bufferText.textContent = 'Silakan pilih jam mulai yang lebih awal atau durasi yang lebih singkat agar kegiatan selesai pada hari yang sama.';
+                    endBadge.textContent = 'Melewati batas hari';
+                    if (submitBtn) submitBtn.disabled = true;
+                    if (submitBtn) submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    previewBox.classList.remove('bg-red-50', 'border-red-300');
+                    previewBox.classList.add('bg-slate-50', 'border-slate-200');
+                    mainText.innerHTML = `Jam kegiatan: <strong>${startStr} - ${endStr} WIB</strong> (Durasi ${duration} jam)`;
+                    bufferText.innerHTML = `Ditambah <strong>buffer 20 menit</strong> di akhir peminjaman (${endStr} - ${bufferStr} WIB) untuk persiapan/pembersihan ruangan.`;
+                    endBadge.textContent = `Selesai: ${endStr} WIB (+20m buffer s/d ${bufferStr})`;
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (submitBtn) submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            startSelect.addEventListener('change', updatePreview);
+            durationSelect.addEventListener('change', updatePreview);
+            updatePreview();
+        })();
+    </script>
 </x-app-layout>
