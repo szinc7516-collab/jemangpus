@@ -1,30 +1,26 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
+Route::get('/dashboard', [BookingController::class, 'dashboard'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
-    Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.updateStatus');
-
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-Route::middleware('auth')->group(function () {
     Route::get('/peminjaman', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
-    Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.updateStatus');
+    Route::patch('/bookings/{booking}/verify', [BookingController::class, 'verify'])->name('bookings.verify');
+    Route::patch('/bookings/{booking}/revision', [BookingController::class, 'submitRevision'])->name('bookings.submitRevision');
+    Route::get('/notifications', [BookingController::class, 'notifications'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [BookingController::class, 'markAllNotificationsRead'])->name('notifications.readAll');
+    Route::patch('/notifications/{notification}/read', [BookingController::class, 'markNotificationRead'])->name('notifications.read');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
