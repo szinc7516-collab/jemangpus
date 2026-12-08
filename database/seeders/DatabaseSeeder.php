@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Room;
+use App\Models\Booking;
 use App\Models\ClassSchedule;
-use App\Models\LogbookBooking;
+use App\Models\Room;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -57,34 +57,44 @@ class DatabaseSeeder extends Seeder
         ClassSchedule::create(['room_id' => $r6b->id, 'kode_mk' => 'INF301', 'nama_mk' => 'Rekayasa Perangkat Lunak', 'nama_kelas' => 'INF31', 'hari_ke' => 4, 'jam_mulai' => '15:40:00', 'jam_selesai' => '18:10:00']);
         ClassSchedule::create(['room_id' => $bt41->id, 'kode_mk' => 'INF303', 'nama_mk' => 'Pemrograman Bergerak dan Terdistribusi', 'nama_kelas' => 'INF31', 'hari_ke' => 5, 'jam_mulai' => '09:15:00', 'jam_selesai' => '11:45:00']);
 
-        // 4. Masukkan Contoh Data Peminjaman dari Logbook Asli BIMA (Des 26)
-        $b1 = LogbookBooking::create([
+        // 4. Masukkan Contoh Data Peminjaman dari Logbook Asli BIMA (Des 26) ke tabel bookings
+        Booking::create([
             'user_id' => $mahasiswa->id,
+            'room_id' => $r1->id,
             'approved_by' => $adminKampus->id,
-            'nama_kegiatan' => 'Latian Euphoria (PSM)',
-            'organisasi_kegiatan' => 'PSM',
-            'kontak_peminjam' => '085781849448',
-            'tanggal_pinjam' => '2026-12-08',
-            'jam_mulai' => '18:30:00',
-            'jam_selesai' => '22:00:00',
+            'prodi' => 'PSM',
+            'event_name' => 'Latian Euphoria (PSM)',
+            'description' => 'Latihan rutin paduan suara mahasiswa PSM (Data migrasi logbook BIMA, Kontak: 085781849448).',
+            'participant_count' => 35,
+            'equipment_needed' => 'Sound System, AC',
+            'booking_date' => '2026-12-08',
+            'start_time' => '18:30:00',
+            'duration_hours' => 3,
+            'end_time' => '21:30:00',
             'status' => 'approved',
-            'catatan_admin' => 'Data migrasi logbook BIMA (Disetujui AF)',
+            'admin_note' => 'Data migrasi logbook BIMA (Disetujui AF)',
+            'source' => 'bima_logbook',
         ]);
-        $b1->rooms()->attach([$r1->id]);
 
-        // Contoh peminjaman 2 ruangan sekaligus (Ruang 1 & 2)
-        $b2 = LogbookBooking::create([
-            'user_id' => $mahasiswa->id,
-            'approved_by' => $adminKampus->id,
-            'nama_kegiatan' => 'Evaluasi Bulanan UKMA Tatra',
-            'organisasi_kegiatan' => 'UKMA Tatra',
-            'kontak_peminjam' => '082213847370',
-            'tanggal_pinjam' => '2026-12-12',
-            'jam_mulai' => '11:00:00',
-            'jam_selesai' => '14:00:00',
-            'status' => 'approved',
-            'catatan_admin' => 'Data migrasi logbook BIMA (Disetujui MAS)',
-        ]);
-        $b2->rooms()->attach([$r1->id, $r2->id]);
+        // Contoh peminjaman 2 ruangan dari Logbook BIMA (Ruang 1 & 2)
+        foreach ([$r1->id, $r2->id] as $roomId) {
+            Booking::create([
+                'user_id' => $mahasiswa->id,
+                'room_id' => $roomId,
+                'approved_by' => $adminKampus->id,
+                'prodi' => 'UKMA Tatra',
+                'event_name' => 'Evaluasi Bulanan UKMA Tatra',
+                'description' => 'Rapat evaluasi bulanan anggota UKMA Tatra (Data migrasi logbook BIMA, Kontak: 082213847370).',
+                'participant_count' => 40,
+                'equipment_needed' => 'Proyektor, Whiteboard',
+                'booking_date' => '2026-12-12',
+                'start_time' => '11:00:00',
+                'duration_hours' => 3,
+                'end_time' => '14:00:00',
+                'status' => 'approved',
+                'admin_note' => 'Data migrasi logbook BIMA (Disetujui MAS)',
+                'source' => 'bima_logbook',
+            ]);
+        }
     }
 }
