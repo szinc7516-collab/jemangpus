@@ -32,14 +32,26 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                'unique:'.User::class,
+                'ends_with:@student.bakrie.ac.id', // Batasan domain email mahasiswa Universitas Bakrie
+            ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            // Pesan error kustom bahasa Indonesia (opsional, agar lebih ramah pengguna)
+            'email.ends_with' => 'Pendaftaran wajib menggunakan email mahasiswa Universitas Bakrie (@student.bakrie.ac.id).',
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'mahasiswa', // Pastikan role otomatis diset sebagai mahasiswa
         ]);
 
         event(new Registered($user));
