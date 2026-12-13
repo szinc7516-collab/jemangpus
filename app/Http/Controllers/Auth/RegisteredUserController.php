@@ -30,7 +30,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -41,16 +41,26 @@ class RegisteredUserController extends Controller
                 'unique:'.User::class,
                 'ends_with:@student.bakrie.ac.id', // Batasan domain email mahasiswa Universitas Bakrie
             ],
+            'nim_nip' => ['required', 'string', 'max:30', 'unique:'.User::class],
+            'organisasi_unit' => ['required', 'string', 'max:150'],
+            'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
-            // Pesan error kustom bahasa Indonesia (opsional, agar lebih ramah pengguna)
             'email.ends_with' => 'Pendaftaran wajib menggunakan email mahasiswa Universitas Bakrie (@student.bakrie.ac.id).',
+            'nim_nip.required' => 'NIM wajib diisi.',
+            'nim_nip.unique' => 'NIM sudah terdaftar.',
+            'organisasi_unit.required' => 'Program Studi / Organisasi / Unit wajib diisi.',
+            'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Format nomor HP / WhatsApp tidak valid.',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'nim_nip' => $validated['nim_nip'],
+            'organisasi_unit' => $validated['organisasi_unit'],
+            'no_hp' => $validated['no_hp'],
+            'password' => Hash::make($validated['password']),
             'role' => 'mahasiswa', // Pastikan role otomatis diset sebagai mahasiswa
         ]);
 
