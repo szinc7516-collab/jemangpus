@@ -92,7 +92,7 @@
                                     ->addMinutes(20)
                                     ->format('H:i');
                             @endphp
-                            <div class="p-5 rounded-xl border {{ $booking->status === 'revisi' ? 'border-orange-300 bg-orange-50/40' : 'border-slate-200 bg-slate-50/60' }}">
+                            <div class="p-5 rounded-xl border {{ $booking->status === 'force_cancelled' ? 'border-red-300 bg-red-50/40' : ($booking->status === 'revisi' ? 'border-orange-300 bg-orange-50/40' : 'border-slate-200 bg-slate-50/60') }}">
                                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
@@ -136,6 +136,13 @@
                                     <div class="mt-2.5 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
                                         <span class="font-semibold text-slate-900">Catatan Pihak Kampus:</span>
                                         {{ $booking->admin_note }}
+                                    </div>
+                                @endif
+
+                                @if($booking->status === 'force_cancelled' && $booking->cancel_reason)
+                                    <div class="mt-2.5 p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
+                                        <span class="font-semibold">Peminjaman Dibatalkan oleh Pihak Kampus:</span>
+                                        {{ $booking->cancel_reason }}
                                     </div>
                                 @endif
 

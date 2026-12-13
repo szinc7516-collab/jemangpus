@@ -17,6 +17,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::patch('/bookings/{booking}/verify', [BookingController::class, 'verify'])->name('bookings.verify');
+    Route::patch('/bookings/{booking}/force-cancel', [BookingController::class, 'forceCancel'])->name('bookings.forceCancel');
     Route::patch('/bookings/{booking}/revision', [BookingController::class, 'submitRevision'])->name('bookings.submitRevision');
     Route::get('/notifications', [BookingController::class, 'notifications'])->name('notifications.index');
     Route::patch('/notifications/read-all', [BookingController::class, 'markAllNotificationsRead'])->name('notifications.readAll');

@@ -48,7 +48,7 @@
             />
 
             <!-- Ringkasan Statistik Admin -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-amber-200">
                     <p class="text-xs font-medium text-amber-700 uppercase">Menunggu Verifikasi</p>
                     <p class="text-2xl font-bold text-amber-800 mt-1">{{ $stats['pending'] }}</p>
@@ -60,6 +60,10 @@
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-emerald-200">
                     <p class="text-xs font-medium text-emerald-700 uppercase">Disetujui (Termasuk BIMA)</p>
                     <p class="text-2xl font-bold text-emerald-800 mt-1">{{ $stats['approved'] }}</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-red-200">
+                    <p class="text-xs font-medium text-red-700 uppercase">Dibatalkan Kampus</p>
+                    <p class="text-2xl font-bold text-red-800 mt-1">{{ $stats['force_cancelled'] }}</p>
                 </div>
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <p class="text-xs font-medium text-slate-500 uppercase">Ditolak / Expired</p>
@@ -75,7 +79,7 @@
                     </h3>
 
                     <div class="flex flex-wrap gap-1.5">
-                        @foreach(['all' => 'Semua', 'pending' => 'Pending', 'revisi' => 'Revisi', 'approved' => 'Approved', 'rejected' => 'Rejected', 'expired' => 'Expired'] as $key => $label)
+                        @foreach(['all' => 'Semua', 'pending' => 'Pending', 'revisi' => 'Revisi', 'approved' => 'Approved', 'force_cancelled' => 'Dibatalkan Kampus', 'rejected' => 'Rejected', 'expired' => 'Expired'] as $key => $label)
                             <a href="{{ route('dashboard', ['status' => $key, 'tanggal' => $tanggalDipilih]) }}"
                                 class="px-3 py-1.5 rounded-lg text-xs font-medium border transition {{ $statusFilter === $key ? 'bg-red-800 text-white border-red-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
                                 {{ $label }}
@@ -94,7 +98,7 @@
                                     ->addMinutes(20)
                                     ->format('H:i');
                             @endphp
-                            <div class="p-5 rounded-xl border {{ $booking->status === 'pending' ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-slate-50/60' }}">
+                            <div class="p-5 rounded-xl border {{ $booking->status === 'force_cancelled' ? 'border-red-300 bg-red-50/40' : ($booking->status === 'pending' ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-slate-50/60') }}">
                                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
@@ -154,6 +158,15 @@
                                         {{ $booking->admin_note }}
                                     </div>
                                 @endif
+
+                                @if($booking->status === 'force_cancelled' && $booking->cancel_reason)
+                                    <div class="mt-2.5 p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
+                                        <span class="font-semibold">Alasan Pembatalan Kampus:</span>
+                                        {{ $booking->cancel_reason }}
+                                    </div>
+                                @endif
+
+                                <x-force-cancel-form :booking="$booking" />
 
                                 @if($booking->status === 'pending')
                                     <form method="POST" action="{{ route('bookings.verify', $booking->id) }}"

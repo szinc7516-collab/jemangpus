@@ -19,6 +19,12 @@ class BookingController extends Controller
 
     private const ALLOWED_DURATIONS = [2, 3, 5, 8, 10];
 
+    /**
+     * Status yang dianggap masih mengunci slot ruangan.
+     * 'force_cancelled', 'rejected', dan 'expired' tidak lagi mengunci slot.
+     */
+    private const LOCKING_STATUSES = ['pending', 'approved'];
+
     private const DAY_NAMES = [
         1 => 'Senin',
         2 => 'Selasa',
@@ -68,7 +74,7 @@ class BookingController extends Controller
 
         if ($user->role === 'pihak_kampus') {
             $statusFilter = $request->input('status', 'all');
-            $allowedFilters = ['all', 'pending', 'revisi', 'approved', 'rejected', 'expired'];
+            $allowedFilters = ['all', 'pending', 'revisi', 'approved', 'force_cancelled', 'rejected', 'expired'];
             if (! in_array($statusFilter, $allowedFilters, true)) {
                 $statusFilter = 'all';
             }
@@ -83,6 +89,7 @@ class BookingController extends Controller
                 'pending' => Booking::where('status', 'pending')->count(),
                 'revisi' => Booking::where('status', 'revisi')->count(),
                 'approved' => Booking::where('status', 'approved')->count(),
+                'force_cancelled' => Booking::where('status', 'force_cancelled')->count(),
                 'rejected_expired' => Booking::whereIn('status', ['rejected', 'expired'])->count(),
             ];
 
@@ -329,6 +336,58 @@ class BookingController extends Controller
     }
 
     /**
+     * Batalkan sepihak peminjaman berstatus 'approved' oleh Pihak Kampus.
+     * Record tidak dihapus agar jejak logbook tetap tercatat.
+     */
+    public function forceCancel(Request $request, Booking $booking): RedirectResponse
+    {
+        if (Auth::user()->role !== 'pihak_kampus') {
+            abort(403, 'Anda tidak memiliki hak akses untuk membatalkan peminjaman.');
+        }
+
+        if ($booking->status !== 'approved') {
+            return back()->with('error', 'Force Cancel hanya dapat dilakukan pada peminjaman berstatus APPROVED (status saat ini: ' . strtoupper($booking->status) . ').');
+        }
+
+        $validated = $request->validate([
+            'cancel_reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'cancel_reason.required' => 'Alasan pembatalan wajib diisi.',
+            'cancel_reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+            'cancel_reason.max' => 'Alasan pembatalan maksimal 1000 karakter.',
+        ]);
+
+        $reason = trim($validated['cancel_reason']);
+        $booking->loadMissing('room');
+
+        // Update bersyarat: cegah pembatalan ganda / menimpa status yang sudah berubah.
+        $updated = Booking::where('id', $booking->id)
+            ->where('status', 'approved')
+            ->update([
+                'status' => 'force_cancelled',
+                'cancel_reason' => $reason,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Peminjaman ini sudah tidak berstatus APPROVED sehingga tidak dapat dibatalkan.');
+        }
+
+        $booking->refresh()->loadMissing('room');
+
+        AppNotification::create([
+            'user_id' => $booking->user_id,
+            'booking_id' => $booking->id,
+            'title' => 'Peminjaman Dibatalkan oleh Pihak Kampus',
+            'message' => "Peminjaman '{$booking->event_name}' di {$booking->room->nama_ruangan} pada " . $booking->booking_date->translatedFormat('d M Y') . " dibatalkan oleh Pihak Kampus. Alasan: {$reason}",
+            'type' => 'force_cancelled',
+            'is_read' => false,
+        ]);
+
+        return back()->with('success', "Peminjaman '{$booking->event_name}' berhasil dibatalkan. Slot ruangan kembali tersedia untuk peminjaman lain.");
+    }
+
+    /**
      * Kirim ulang revisi oleh mahasiswa sebelum revision_deadline berakhir.
      */
     public function submitRevision(Request $request, Booking $booking): RedirectResponse
@@ -551,7 +610,7 @@ class BookingController extends Controller
         $existingBookings = Booking::with('room')
             ->whereDate('booking_date', $bookingDate)
             ->where('room_id', $roomId)
-            ->whereIn('status', ['pending', 'revisi', 'approved'])
+            ->whereIn('status', self::LOCKING_STATUSES)
             ->when($excludeBookingId !== null, fn ($query) => $query->where('id', '!=', $excludeBookingId))
             ->orderBy('start_time')
             ->get();

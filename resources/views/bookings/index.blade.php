@@ -216,7 +216,7 @@
                                     ->addMinutes(20)
                                     ->format('H:i');
                             @endphp
-                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+                            <div class="p-4 rounded-xl border {{ $item->status === 'force_cancelled' ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-slate-50/60' }}">
                                 <div class="flex flex-wrap justify-between items-start gap-2">
                                     <div>
                                         <span class="font-semibold text-slate-900">{{ $item->event_name }}</span>
@@ -238,6 +238,15 @@
                                 @if($item->admin_note)
                                     <p class="text-xs text-slate-600 mt-1">Catatan Kampus: {{ $item->admin_note }}</p>
                                 @endif
+
+                                @if($item->status === 'force_cancelled' && $item->cancel_reason)
+                                    <div class="mt-2 p-2.5 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
+                                        <span class="font-semibold">Dibatalkan oleh Pihak Kampus:</span>
+                                        {{ $item->cancel_reason }}
+                                    </div>
+                                @endif
+
+                                <x-force-cancel-form :booking="$item" />
                             </div>
                         @endforeach
                     </div>

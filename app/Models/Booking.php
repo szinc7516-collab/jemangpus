@@ -22,6 +22,7 @@ class Booking extends Model
         'status',
         'revision_deadline',
         'admin_note',
+        'cancel_reason',
         'source',
     ];
 
