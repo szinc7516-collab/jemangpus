@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->loadMigrationsFrom([
+            database_path('migrations/framework'),
+            database_path('migrations/app'),
+        ]);
+
         Carbon::setLocale('id');
 
         View::composer('layouts.navigation', function ($view) {
