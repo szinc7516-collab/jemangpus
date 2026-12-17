@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
                 <h2 class="font-bold text-xl text-red-900 leading-tight">
-                    Dashboard Pihak Kampus — Verifikasi &amp; Logbook JEMANGPUS
+                    Dashboard Pihak Kampus - Verifikasi &amp; Logbook JEMANGPUS
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">
                     Verifikasi pengajuan peminjaman ruangan mahasiswa (Setujui, Minta Revisi, atau Tolak) dan pantau jadwal ruangan.

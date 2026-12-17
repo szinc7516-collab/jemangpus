@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <h2 class="font-bold text-xl text-red-900 leading-tight">
-                    Dashboard Mahasiswa — JEMANGPUS
+                    Dashboard Mahasiswa - JEMANGPUS
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">
                     Pantau status pengajuan, lengkapi revisi sebelum tenggat waktu, dan cek ketersediaan ruangan.
