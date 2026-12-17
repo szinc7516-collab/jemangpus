@@ -7,6 +7,34 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Fitur AI: Rekomendasi Ruangan (Ollama Lokal)
+
+Di form peminjaman (`/booking`), mahasiswa bisa menulis kebutuhan acara lalu menekan **Minta Rekomendasi AI**. Ketersediaan ruangan (jadwal kuliah, booking `pending`/`approved`, buffer 20 menit, ruangan perbaikan) ditentukan 100% oleh query database. AI (Ollama) hanya memilih satu ruangan dari daftar yang sudah kosong. Jika Ollama mati atau timeout, form manual tetap berfungsi normal.
+
+### Setup
+1. Pasang Ollama dari https://ollama.com/download.
+2. Unduh model: `ollama pull qwen2.5:3b` (RAM di bawah 8 GB: `ollama pull llama3.2:3b` lalu ubah `OLLAMA_MODEL`).
+3. Pastikan Ollama aktif: buka `http://127.0.0.1:11434`, harus muncul `Ollama is running`. Jika belum, jalankan `ollama serve`.
+4. Tambahkan ke `.env` (contoh ada di `.env.example`):
+   ```
+   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   OLLAMA_MODEL=qwen2.5:3b
+   OLLAMA_TIMEOUT=30
+   ```
+
+### Endpoint
+`POST /ai/recommend-room` (login sebagai mahasiswa, maksimal 10 request/menit)
+
+```json
+{ "tanggal": "2026-12-20", "jam_mulai": "13:00", "durasi": 2, "kebutuhan": "Rapat 25 orang, butuh proyektor", "jumlah_peserta": 25 }
+```
+
+Respons sukses: `{"status":"success","recommended_room_id":4,"room_name":"...","reason":"..."}`.
+Respons fallback: `{"status":"unavailable","code":"no_rooms|ai_unavailable","message":"..."}`.
+
+### Test
+`php artisan test --filter=AIRecommendationTest` (Ollama dipalsukan dengan `Http::fake()`, tidak perlu Ollama aktif).
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

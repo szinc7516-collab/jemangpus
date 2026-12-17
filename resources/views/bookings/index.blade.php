@@ -82,6 +82,25 @@
                                 class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-red-800 focus:ring-red-800">
                         </div>
 
+                        <!-- Rekomendasi Ruangan AI (opsional, form manual tetap berfungsi penuh) -->
+                        <div class="md:col-span-2 p-4 rounded-xl bg-indigo-50/60 border border-indigo-200" id="ai-recommend-card"
+                            data-url="{{ route('ai.recommendRoom') }}">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-indigo-900">Rekomendasi Ruangan AI</p>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Bingung memilih ruangan? Isi dulu tanggal, jam mulai, durasi, dan jumlah peserta di bawah, lalu ceritakan kebutuhan acaramu. AI hanya memilih dari ruangan yang sudah kosong pada waktu tersebut.
+                            </p>
+                            <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                <input id="ai-kebutuhan" type="text" maxlength="500"
+                                    placeholder="Contoh: Rapat koordinasi 25 orang, butuh proyektor dan papan tulis"
+                                    class="flex-1 rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-700 focus:ring-indigo-700">
+                                <button type="button" id="ai-recommend-btn"
+                                    class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold rounded-lg shadow-sm transition whitespace-nowrap">
+                                    Minta Rekomendasi AI
+                                </button>
+                            </div>
+                            <div id="ai-recommend-result" class="hidden mt-3 p-3 rounded-lg text-sm" role="status" aria-live="polite"></div>
+                        </div>
+
                         <div>
                             <label for="room_id" class="block text-sm font-medium text-slate-700 mb-1">
                                 Pilih Ruangan <span class="text-red-600">*</span>
@@ -307,6 +326,124 @@
             startSelect.addEventListener('change', updatePreview);
             durationSelect.addEventListener('change', updatePreview);
             updatePreview();
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const card = document.getElementById('ai-recommend-card');
+            if (!card) return;
+
+            const btn = document.getElementById('ai-recommend-btn');
+            const input = document.getElementById('ai-kebutuhan');
+            const result = document.getElementById('ai-recommend-result');
+            const roomSelect = document.getElementById('room_id');
+            const csrf = document.querySelector('#booking-create-form input[name="_token"]').value;
+
+            const tones = {
+                success: ['bg-emerald-50', 'border', 'border-emerald-300', 'text-emerald-900'],
+                warning: ['bg-amber-50', 'border', 'border-amber-300', 'text-amber-900'],
+                loading: ['bg-white', 'border', 'border-indigo-200', 'text-slate-700'],
+            };
+
+            function showResult(tone, title, message) {
+                result.className = 'mt-3 p-3 rounded-lg text-sm ' + tones[tone].join(' ');
+                result.replaceChildren();
+                const strong = document.createElement('p');
+                strong.className = 'font-semibold';
+                strong.textContent = title;
+                result.appendChild(strong);
+                if (message) {
+                    const p = document.createElement('p');
+                    p.className = 'mt-0.5';
+                    p.textContent = message;
+                    result.appendChild(p);
+                }
+            }
+
+            async function requestRecommendation() {
+                const kebutuhan = input.value.trim();
+                if (kebutuhan.length < 5) {
+                    showResult('warning', 'Kebutuhan belum diisi', 'Tulis kebutuhan acaramu terlebih dahulu (minimal 5 karakter).');
+                    input.focus();
+                    return;
+                }
+
+                const jamMulai = document.getElementById('start_time').value;
+                const [h, m] = jamMulai.split(':').map(Number);
+                const endMins = h * 60 + m + parseInt(document.getElementById('duration_hours').value, 10) * 60;
+
+                if (endMins >= 24 * 60) {
+                    showResult('warning', 'Waktu selesai melewati tengah malam', 'Pilih jam mulai yang lebih awal atau durasi yang lebih singkat.');
+                    return;
+                }
+
+                const jamSelesai = String(Math.floor(endMins / 60)).padStart(2, '0') + ':' + String(endMins % 60).padStart(2, '0');
+
+                const payload = {
+                    tanggal: document.getElementById('booking_date').value,
+                    jam_mulai: jamMulai,
+                    jam_selesai: jamSelesai,
+                    jumlah_peserta: parseInt(document.getElementById('participant_count').value, 10) || null,
+                    kebutuhan: kebutuhan,
+                };
+
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                showResult('loading', 'AI sedang memilih ruangan...', 'Mohon tunggu, proses ini bisa memakan waktu beberapa detik.');
+
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 40000);
+
+                try {
+                    const response = await fetch(card.dataset.url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal,
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+
+                    if (response.status === 422) {
+                        const firstError = data.errors ? Object.values(data.errors)[0][0] : data.message;
+                        showResult('warning', 'Isian belum lengkap', firstError);
+                    } else if (response.status === 429) {
+                        showResult('warning', 'Terlalu banyak permintaan', 'Tunggu sebentar lalu coba lagi, atau pilih ruangan secara manual.');
+                    } else if (response.status === 419) {
+                        showResult('warning', 'Sesi habis', 'Muat ulang halaman ini lalu coba lagi.');
+                    } else if (data.status === 'success') {
+                        const option = roomSelect.querySelector('option[value="' + data.recommended_room_id + '"]');
+                        if (option && !option.disabled) {
+                            roomSelect.value = String(data.recommended_room_id);
+                            roomSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                            roomSelect.classList.add('ring-2', 'ring-indigo-500');
+                            setTimeout(() => roomSelect.classList.remove('ring-2', 'ring-indigo-500'), 2500);
+                        }
+                        showResult('success', 'Rekomendasi: ' + data.room_name, data.reason + ' (Dropdown ruangan sudah dipilihkan, kamu tetap bisa menggantinya.)');
+                    } else {
+                        showResult('warning', 'Belum ada rekomendasi', data.message || 'Silakan pilih ruangan secara manual.');
+                    }
+                } catch (e) {
+                    showResult('warning', 'Asisten AI tidak dapat dihubungi', 'Silakan pilih ruangan secara manual pada dropdown di atas.');
+                } finally {
+                    clearTimeout(timer);
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            btn.addEventListener('click', requestRecommendation);
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    requestRecommendation();
+                }
+            });
         })();
     </script>
 </x-app-layout>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AIRecommendationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/bookings/{booking}/verify', [BookingController::class, 'verify'])->name('bookings.verify');
     Route::patch('/bookings/{booking}/force-cancel', [BookingController::class, 'forceCancel'])->name('bookings.forceCancel');
     Route::patch('/bookings/{booking}/revision', [BookingController::class, 'submitRevision'])->name('bookings.submitRevision');
+    Route::post('/ai/recommend-room', [AIRecommendationController::class, 'recommend'])
+        ->middleware('throttle:10,1')
+        ->name('ai.recommendRoom');
     Route::get('/notifications', [BookingController::class, 'notifications'])->name('notifications.index');
     Route::patch('/notifications/read-all', [BookingController::class, 'markAllNotificationsRead'])->name('notifications.readAll');
     Route::patch('/notifications/{notification}/read', [BookingController::class, 'markNotificationRead'])->name('notifications.read');
