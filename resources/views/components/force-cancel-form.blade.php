@@ -18,7 +18,7 @@
                 </h4>
                 <p class="text-xs text-slate-600 mt-1">
                     Peminjaman <strong>{{ $booking->event_name }}</strong>
-                    ({{ $booking->room->nama_ruangan }}) akan dibatalkan sepihak.
+                    ({{ $booking->room?->nama_ruangan ?? 'Ruangan' }}) akan dibatalkan sepihak.
                     Slot ruangan akan terbuka kembali dan alasan pembatalan akan terlihat oleh mahasiswa.
                 </p>
 

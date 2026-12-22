@@ -244,14 +244,14 @@
                                     <x-booking-status-badge :status="$item->status" />
                                 </div>
                                 <p class="text-sm text-red-800 font-medium mt-1">
-                                    Ruang: {{ $item->room->nama_ruangan }} ({{ $item->room->kode_ruangan }}) • {{ $item->prodi }}
+                                    Ruang: {{ $item->room?->nama_ruangan ?? 'Ruangan' }} ({{ $item->room?->kode_ruangan ?? '-' }}) • {{ $item->prodi }}
                                 </p>
                                 <p class="text-xs text-slate-600 mt-1">
                                     Waktu: {{ substr($item->start_time, 0, 5) }} - {{ substr($item->end_time, 0, 5) }} WIB
                                     ({{ $item->duration_hours }} jam, buffer s/d {{ $bufferUntil }})
                                     • Peserta: {{ $item->participant_count }} orang
                                     @if(Auth::user()->role === 'pihak_kampus')
-                                        • Pemohon: {{ $item->user->name }}
+                                        • Pemohon: {{ $item->user?->name ?? 'Pengguna dihapus' }}
                                     @endif
                                 </p>
                                 @if($item->admin_note)

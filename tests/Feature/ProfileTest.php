@@ -76,7 +76,42 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted('users', [
+            'id' => $user->id,
+        ]);
+        $this->assertStringStartsWith('deleted_', $user->fresh()->email);
+    }
+
+    public function test_deleted_account_email_and_nim_can_be_reused_for_registration(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'reuse@student.bakrie.ac.id',
+            'nim_nip' => '1252001666',
+        ]);
+
+        $this->actingAs($user)
+            ->delete('/profile', [
+                'password' => 'password',
+            ])
+            ->assertRedirect('/');
+
+        $this->post('/register', [
+            'name' => 'Reuse User',
+            'email' => 'reuse@student.bakrie.ac.id',
+            'nim_nip' => '1252001666',
+            'organisasi_unit' => 'Informatika',
+            'no_hp' => '081234567893',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'reuse@student.bakrie.ac.id',
+            'nim_nip' => '1252001666',
+            'deleted_at' => null,
+        ]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

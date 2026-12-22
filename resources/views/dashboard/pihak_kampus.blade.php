@@ -108,7 +108,7 @@
                                             @endif
                                         </div>
                                         <p class="text-sm text-red-800 font-medium mt-0.5">
-                                            {{ $booking->room->nama_ruangan }} ({{ $booking->room->kode_ruangan }}) • {{ $booking->prodi }}
+                                            {{ $booking->room?->nama_ruangan ?? 'Ruangan' }} ({{ $booking->room?->kode_ruangan ?? '-' }}) • {{ $booking->prodi }}
                                         </p>
                                     </div>
                                     <x-booking-status-badge :status="$booking->status" />
@@ -117,8 +117,8 @@
                                 <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs text-slate-600">
                                     <div>
                                         <span class="font-medium text-slate-700">Pemohon:</span>
-                                        {{ $booking->user->name }}
-                                        @if($booking->user->nim_nip) ({{ $booking->user->nim_nip }}) @endif
+                                        {{ $booking->user?->name ?? 'Pengguna dihapus' }}
+                                        @if($booking->user?->nim_nip) ({{ $booking->user->nim_nip }}) @endif
                                     </div>
                                     <div>
                                         <span class="font-medium text-slate-700">Tanggal:</span>
@@ -132,7 +132,7 @@
                                     <div>
                                         <span class="font-medium text-slate-700">Peserta:</span>
                                         {{ $booking->participant_count }} orang
-                                        @if($booking->user->no_hp) • WA: {{ $booking->user->no_hp }} @endif
+                                        @if($booking->user?->no_hp) • WA: {{ $booking->user->no_hp }} @endif
                                     </div>
                                 </div>
 

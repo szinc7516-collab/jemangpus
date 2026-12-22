@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -49,6 +50,16 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
+
+        // Lepaskan unique constraint email & NIM agar data yang di-soft delete tidak bentrok saat daftar ulang.
+        $deletedMarker = 'deleted_' . now()->timestamp . '_' . $user->id . '_';
+        $user->email = $deletedMarker . Str::limit((string) $user->email, 255 - strlen($deletedMarker), '');
+
+        if (! empty($user->nim_nip)) {
+            $user->nim_nip = $deletedMarker . Str::limit((string) $user->nim_nip, 255 - strlen($deletedMarker), '');
+        }
+
+        $user->save();
 
         $user->delete();
 

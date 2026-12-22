@@ -294,7 +294,7 @@ class BookingController extends Controller
                 'user_id' => $booking->user_id,
                 'booking_id' => $booking->id,
                 'title' => 'Pengajuan Memerlukan Revisi',
-                'message' => "Pengajuan '{$booking->event_name}' ({$booking->room->nama_ruangan}) perlu direvisi sebelum " . $revisionDeadline->translatedFormat('d M Y H:i') . " WIB.{$noteText}",
+                'message' => "Pengajuan '{$booking->event_name}' (" . ($booking->room?->nama_ruangan ?? 'Ruangan') . ") perlu direvisi sebelum " . $revisionDeadline->translatedFormat('d M Y H:i') . " WIB.{$noteText}",
                 'type' => 'revisi',
                 'is_read' => false,
             ]);
@@ -315,7 +315,7 @@ class BookingController extends Controller
                 'user_id' => $booking->user_id,
                 'booking_id' => $booking->id,
                 'title' => 'Pengajuan Peminjaman Disetujui',
-                'message' => "Pengajuan '{$booking->event_name}' di {$booking->room->nama_ruangan} pada " . $booking->booking_date->translatedFormat('d M Y') . " telah disetujui.{$noteText}",
+                'message' => "Pengajuan '{$booking->event_name}' di " . ($booking->room?->nama_ruangan ?? 'Ruangan') . " pada " . $booking->booking_date->translatedFormat('d M Y') . " telah disetujui.{$noteText}",
                 'type' => 'approved',
                 'is_read' => false,
             ]);
@@ -327,7 +327,7 @@ class BookingController extends Controller
             'user_id' => $booking->user_id,
             'booking_id' => $booking->id,
             'title' => 'Pengajuan Peminjaman Ditolak',
-            'message' => "Pengajuan '{$booking->event_name}' di {$booking->room->nama_ruangan} pada " . $booking->booking_date->translatedFormat('d M Y') . " ditolak.{$noteText}",
+            'message' => "Pengajuan '{$booking->event_name}' di " . ($booking->room?->nama_ruangan ?? 'Ruangan') . " pada " . $booking->booking_date->translatedFormat('d M Y') . " ditolak.{$noteText}",
             'type' => 'rejected',
             'is_read' => false,
         ]);
@@ -379,7 +379,7 @@ class BookingController extends Controller
             'user_id' => $booking->user_id,
             'booking_id' => $booking->id,
             'title' => 'Peminjaman Dibatalkan oleh Pihak Kampus',
-            'message' => "Peminjaman '{$booking->event_name}' di {$booking->room->nama_ruangan} pada " . $booking->booking_date->translatedFormat('d M Y') . " dibatalkan oleh Pihak Kampus. Alasan: {$reason}",
+            'message' => "Peminjaman '{$booking->event_name}' di " . ($booking->room?->nama_ruangan ?? 'Ruangan') . " pada " . $booking->booking_date->translatedFormat('d M Y') . " dibatalkan oleh Pihak Kampus. Alasan: {$reason}",
             'type' => 'force_cancelled',
             'is_read' => false,
         ]);
@@ -623,7 +623,7 @@ class BookingController extends Controller
             $existingEndWithBuffer = Carbon::parse($bookingDate . ' ' . $existing->end_time)->addMinutes(self::BUFFER_MINUTES);
 
             if ($existingStart->lt($newEndWithBuffer) && $existingEndWithBuffer->gt($newStart)) {
-                $roomName = $existing->room->nama_ruangan ?? 'Ruangan';
+                $roomName = $existing->room?->nama_ruangan ?? 'Ruangan';
                 $existStartStr = substr($existing->start_time, 0, 5);
                 $existEndStr = substr($existing->end_time, 0, 5);
                 $bufferEndStr = $existingEndWithBuffer->format('H:i');

@@ -102,7 +102,7 @@
                                             @endif
                                         </div>
                                         <p class="text-sm text-red-800 font-medium mt-0.5">
-                                            {{ $booking->room->nama_ruangan }} ({{ $booking->room->kode_ruangan }}) • {{ $booking->prodi }}
+                                            {{ $booking->room?->nama_ruangan ?? 'Ruangan' }} ({{ $booking->room?->kode_ruangan ?? '-' }}) • {{ $booking->prodi }}
                                         </p>
                                     </div>
                                     <x-booking-status-badge :status="$booking->status" />

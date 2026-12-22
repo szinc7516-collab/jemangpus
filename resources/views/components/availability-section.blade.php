@@ -52,12 +52,12 @@
                                 <x-booking-status-badge :status="$item->status" />
                             </div>
                             <p class="text-sm text-red-800 font-medium mt-1">
-                                Ruang: {{ $item->room->nama_ruangan }} ({{ $item->room->kode_ruangan }})
+                                Ruang: {{ $item->room?->nama_ruangan ?? 'Ruangan' }} ({{ $item->room?->kode_ruangan ?? '-' }})
                             </p>
                             <p class="text-xs text-slate-600 mt-1">
                                 Waktu: {{ substr($item->start_time, 0, 5) }} - {{ substr($item->end_time, 0, 5) }} WIB
                                 <span class="text-slate-500">(Buffer s/d {{ $bufferUntil }})</span>
-                                | Peminjam: {{ $item->user->name }} ({{ $item->prodi }})
+                                | Peminjam: {{ $item->user?->name ?? 'Pengguna dihapus' }} ({{ $item->prodi }})
                             </p>
                             @if($item->admin_note)
                                 <p class="text-xs text-slate-500 mt-0.5">Catatan: {{ $item->admin_note }}</p>
@@ -86,7 +86,7 @@
                                 </span>
                             </div>
                             <p class="text-sm text-amber-800 font-medium mt-1">
-                                Ruang: {{ $kuliah->room->nama_ruangan }}
+                                Ruang: {{ $kuliah->room?->nama_ruangan ?? 'Ruangan' }}
                             </p>
                             <p class="text-xs text-slate-600 mt-1">
                                 Waktu: {{ substr($kuliah->jam_mulai, 0, 5) }} - {{ substr($kuliah->jam_selesai, 0, 5) }} WIB

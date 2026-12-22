@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -38,10 +39,10 @@ class RegisteredUserController extends Controller
                 'lowercase',
                 'email',
                 'max:255',
-                'unique:'.User::class,
+                Rule::unique('users')->whereNull('deleted_at'),
                 'ends_with:@student.bakrie.ac.id', // Batasan domain email mahasiswa Universitas Bakrie
             ],
-            'nim_nip' => ['required', 'string', 'max:30', 'unique:'.User::class],
+            'nim_nip' => ['required', 'string', 'max:30', Rule::unique('users')->whereNull('deleted_at')],
             'organisasi_unit' => ['required', 'string', 'max:150'],
             'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],

@@ -55,7 +55,7 @@
                                         Ruang: {{ $item->rooms->pluck('nama_ruangan')->join(', ') }}
                                     </p>
                                     <p class="text-xs text-slate-600 mt-1">
-                                        Waktu: {{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }} | Peminjam: {{ $item->peminjam->name }} ({{ $item->organisasi_kegiatan }})
+                                        Waktu: {{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }} | Peminjam: {{ $item->peminjam?->name ?? 'Pengguna dihapus' }} ({{ $item->organisasi_kegiatan }})
                                     </p>
                                     <p class="text-xs text-slate-500 mt-0.5">
                                         Kontak WA: {{ $item->kontak_peminjam }}
@@ -87,7 +87,7 @@
                                         </span>
                                     </div>
                                     <p class="text-sm text-amber-800 font-medium mt-1">
-                                        Ruang: {{ $kuliah->room->nama_ruangan }}
+                                        Ruang: {{ $kuliah->room?->nama_ruangan ?? 'Ruangan' }}
                                     </p>
                                     <p class="text-xs text-slate-600 mt-1">
                                         Waktu: {{ substr($kuliah->jam_mulai, 0, 5) }} - {{ substr($kuliah->jam_selesai, 0, 5) }}
