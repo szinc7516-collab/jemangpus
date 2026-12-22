@@ -15,8 +15,10 @@ Route::get('/dashboard', [BookingController::class, 'dashboard'])
 
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/peminjaman', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/riwayat-peminjaman', [BookingController::class, 'history'])->name('bookings.history');
     Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/bookings/{booking}/ticket', [BookingController::class, 'ticket'])->name('bookings.ticket');
     Route::patch('/bookings/{booking}/verify', [BookingController::class, 'verify'])->name('bookings.verify');
     Route::patch('/bookings/{booking}/force-cancel', [BookingController::class, 'forceCancel'])->name('bookings.forceCancel');
     Route::patch('/bookings/{booking}/revision', [BookingController::class, 'submitRevision'])->name('bookings.submitRevision');

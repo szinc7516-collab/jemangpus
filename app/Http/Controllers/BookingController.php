@@ -138,6 +138,49 @@ class BookingController extends Controller
     }
 
     /**
+     * Halaman riwayat peminjaman dengan filter status (FR-09).
+     * Mahasiswa hanya melihat miliknya; Pihak Kampus melihat seluruh riwayat.
+     */
+    public function history(Request $request): View
+    {
+        $this->expireOverdueRevisions();
+
+        $allowedFilters = ['all', 'pending', 'revisi', 'approved', 'rejected', 'expired'];
+        $statusFilter = $request->query('status', 'all');
+        if (! in_array($statusFilter, $allowedFilters, true)) {
+            $statusFilter = 'all';
+        }
+
+        $user = Auth::user();
+
+        $bookings = Booking::with(['room', 'user', 'approver'])
+            ->when($user->role !== 'pihak_kampus', fn ($query) => $query->where('user_id', $user->id))
+            ->when($statusFilter !== 'all', fn ($query) => $query->where('status', $statusFilter))
+            ->latest()
+            ->get();
+
+        return view('bookings.history', compact('bookings', 'statusFilter'));
+    }
+
+    /**
+     * Halaman bukti tiket digital untuk booking berstatus approved (FR-09).
+     */
+    public function ticket(Booking $booking): View
+    {
+        if ($booking->user_id !== Auth::id() && Auth::user()->role !== 'pihak_kampus') {
+            abort(403, 'Anda tidak memiliki hak akses untuk membuka tiket ini.');
+        }
+
+        if ($booking->status !== 'approved') {
+            abort(404, 'Tiket digital hanya tersedia untuk peminjaman yang telah disetujui.');
+        }
+
+        $booking->loadMissing(['room', 'user', 'approver']);
+
+        return view('bookings.ticket', compact('booking'));
+    }
+
+    /**
      * Halaman form peminjaman ruangan & daftar riwayat.
      */
     public function index(): View

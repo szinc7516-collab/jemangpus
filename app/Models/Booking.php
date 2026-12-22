@@ -57,4 +57,14 @@ class Booking extends Model
     {
         return $this->hasMany(AppNotification::class, 'booking_id');
     }
+
+    /**
+     * Kode tiket digital yang konsisten dan unik untuk booking approved.
+     */
+    public function ticketCode(): string
+    {
+        $datePart = $this->booking_date?->format('Ymd') ?? now()->format('Ymd');
+
+        return 'JMP-' . $datePart . '-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
 }
