@@ -21,8 +21,8 @@ class RegistrationTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Belum punya akun?')
-            ->assertSee('Daftar sekarang')
+            ->assertSee('Create new account')
+            ->assertSee('Sign In')
             ->assertSee(route('register'), false);
     }
 
