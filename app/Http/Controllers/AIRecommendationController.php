@@ -103,6 +103,9 @@ class AIRecommendationController extends Controller
             'recommended_room_id' => $room->id,
             'room_name' => $room->nama_ruangan,
             'reason' => $result['reason'],
+            'equipment_list' => $result['equipment_list'] ?? [],
         ]);
     }
+
 }
+

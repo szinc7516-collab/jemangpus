@@ -338,6 +338,7 @@
             const input = document.getElementById('ai-kebutuhan');
             const result = document.getElementById('ai-recommend-result');
             const roomSelect = document.getElementById('room_id');
+            const equipmentInput = document.getElementById('equipment_needed');
             const csrf = document.querySelector('#booking-create-form input[name="_token"]').value;
 
             const tones = {
@@ -416,6 +417,8 @@
                         showResult('warning', 'Terlalu banyak permintaan', 'Tunggu sebentar lalu coba lagi, atau pilih ruangan secara manual.');
                     } else if (response.status === 419) {
                         showResult('warning', 'Sesi habis', 'Muat ulang halaman ini lalu coba lagi.');
+                    } else if (response.status === 419) {
+                        showResult('warning', 'Sesi habis', 'Muat ulang halaman ini lalu coba lagi.');
                     } else if (data.status === 'success') {
                         const option = roomSelect.querySelector('option[value="' + data.recommended_room_id + '"]');
                         if (option && !option.disabled) {
@@ -424,7 +427,17 @@
                             roomSelect.classList.add('ring-2', 'ring-indigo-500');
                             setTimeout(() => roomSelect.classList.remove('ring-2', 'ring-indigo-500'), 2500);
                         }
-                        showResult('success', 'Rekomendasi: ' + data.room_name, data.reason + ' (Dropdown ruangan sudah dipilihkan, kamu tetap bisa menggantinya.)');
+
+                        let extraInfo = ' (Dropdown ruangan sudah dipilihkan, kamu tetap bisa menggantinya.)';
+                        if (equipmentInput && Array.isArray(data.equipment_list) && data.equipment_list.length > 0) {
+                            equipmentInput.value = data.equipment_list.join(', ');
+                            equipmentInput.dispatchEvent(new Event('input', { bubbles: true }));
+                            equipmentInput.classList.add('ring-2', 'ring-indigo-500');
+                            setTimeout(() => equipmentInput.classList.remove('ring-2', 'ring-indigo-500'), 2500);
+                            extraInfo = ' (Dropdown ruangan & kebutuhan perlengkapan sudah diisi otomatis, kamu tetap bisa mengubahnya.)';
+                        }
+
+                        showResult('success', 'Rekomendasi: ' + data.room_name, data.reason + extraInfo);
                     } else {
                         showResult('warning', 'Belum ada rekomendasi', data.message || 'Silakan pilih ruangan secara manual.');
                     }
