@@ -10,10 +10,10 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', [BookingController::class, 'dashboard'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'prevent-back-history'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/peminjaman', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
